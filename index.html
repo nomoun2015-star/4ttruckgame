@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>急遽4tトラック納品ダッシュ!! | URGENT 4t DELIVERY</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="cabinet">
+    <div class="viewport">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- In-Game Arcade HUD -->
+      <div id="hud" class="hud hidden">
+        <!-- Top Row -->
+        <div class="hud-top">
+          <div class="hud-card stage-box">
+            <div class="stage-meta">
+              <span id="hudStageCode" class="badge">STAGE 1</span>
+              <span id="hudModeBadge" class="badge mode-badge">DELIVERY</span>
+              <span id="hudDiffBadge" class="badge diff-badge">NORMAL</span>
+            </div>
+            <div id="hudStageName" class="stage-title">町中ルート</div>
+            <div id="hudClientName" class="client-name">納品先: 株式会社ヤマダ製作所</div>
+            <div class="route-bar">
+              <div id="hudProgressFill" class="route-fill"></div>
+              <div id="hudTruckPin" class="truck-pin">🚚</div>
+            </div>
+            <div id="hudRemainDist" class="remain-dist">残り 2000m</div>
+          </div>
+
+          <div class="hud-card center-box">
+            <div class="time-label">TIME LIMIT</div>
+            <div id="hudTime" class="time-value">72.0</div>
+            <div class="score-row">
+              <span>SCORE <strong id="hudScore">0</strong></span>
+              <span id="hudKoWrap" class="ko-wrap hidden">K.O. <strong id="hudKo">0</strong></span>
+            </div>
+          </div>
+
+          <div class="hud-card cargo-box">
+            <div class="cargo-header">
+              <span id="hudCargoLabel">📦 荷崩れ耐性</span>
+              <span id="hudCargoVal">100%</span>
+            </div>
+            <div class="bar-track">
+              <div id="hudCargoFill" class="bar-fill cargo-fill"></div>
+            </div>
+            <div class="hud-actions">
+              <button id="btnMute" class="mini-btn" title="音量ON/OFF">🔊 音ON</button>
+              <button id="btnPause" class="mini-btn" title="一時停止">⏸ 停止</button>
+              <button id="btnTitleFromHud" class="mini-btn" title="タイトルへ">🏠</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Police Chase Alert Banner -->
+        <div id="chaseBanner" class="chase-banner hidden">
+          <div class="chase-title">🚔 パトカー追跡中!! ターボ(Shift)で振り切れ!!</div>
+          <div class="chase-bar-wrap">
+            <span class="chase-end bad">検挙</span>
+            <div class="chase-track">
+              <div id="chaseFill" class="chase-fill"></div>
+            </div>
+            <span class="chase-end good">振り切り!</span>
+          </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="hud-bottom">
+          <div id="driverBubble" class="driver-bubble hidden">
+            <img src="assets/hero_portrait.jpg" alt="主人公ドライバー" class="driver-avatar-img" />
+            <div id="driverMsgText" class="driver-text"></div>
+          </div>
+
+          <div class="dash-cluster">
+            <div id="speedLimitSign" class="limit-sign">40</div>
+            <div class="speedo">
+              <div id="hudSpeed" class="speed-num">0</div>
+              <div class="speed-unit">km/h</div>
+            </div>
+            <div class="gauges-col">
+              <div class="gauge-item">
+                <div class="gauge-label">🔥 TURBO <kbd>Shift</kbd></div>
+                <div class="bar-track small">
+                  <div id="hudTurboFill" class="bar-fill turbo-fill"></div>
+                </div>
+              </div>
+              <div class="gauge-item horn-item">
+                <span id="hudHornBadge" class="horn-pill ready">📣 クラクション <kbd>Space</kbd></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cinematic Opening Movie Overlay -->
+      <div id="overlayOp" class="op-overlay hidden">
+        <div class="op-stage" id="opStageClick">
+          <img id="opImage" class="op-image" src="assets/hero_portrait.jpg" alt="OP Scene" />
+          <div class="op-vignette"></div>
+
+          <div class="op-top-bar">
+            <div class="op-top-left">
+              <span class="op-tag">OPENING MOVIE</span>
+              <span id="opStepCounter" class="op-counter">1 / 5</span>
+              <span id="opSoundHint" class="op-sound-hint">🔊 クリックでOP音楽ON</span>
+            </div>
+            <div class="op-top-right">
+              <button id="btnOpNext" class="op-ctrl-btn">次へ ▶</button>
+              <button id="btnOpSkip" class="op-ctrl-btn skip">SKIP ⏭</button>
+            </div>
+          </div>
+
+          <div id="opTitleStamp" class="op-title-stamp hidden">
+            <div class="op-stamp-sub">SUPER-SCALER 2.5D TRUCK ACTION</div>
+            <div class="op-stamp-main">急遽<span>4t</span>トラック納品ダッシュ!!</div>
+          </div>
+
+          <div class="op-bottom-bar">
+            <div class="op-dialogue">
+              <div id="opSpeaker" class="op-speaker">ナレーション</div>
+              <div id="opCaption" class="op-caption"></div>
+            </div>
+            <div class="op-progress-track">
+              <div id="opProgressFill" class="op-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="overlayTitle" class="overlay hidden">
+        <div class="panel title-panel">
+          <div class="title-header-row">
+            <img src="assets/hero_portrait.jpg" alt="主人公" class="title-hero-thumb" />
+            <div class="title-header-text">
+              <div class="eyebrow">SUPER-SCALER 2.5D ARCADE TRUCK ACTION</div>
+              <h1 class="game-title">急遽<span>4t</span>トラック納品ダッシュ!!</h1>
+            </div>
+          </div>
+          <p class="story-text">
+            ベテランドライバーが急病でダウン！普段運転しないデカい<strong>4tトラック</strong>を急遽代理で運転することに…！<br />
+            飛び出す歩行者や自転車、パトカーをかわし（あるいはターボで振り切り！）、客先3社へ納品して定時までに帰社せよ！
+          </p>
+
+          <div class="mode-grid">
+            <button class="mode-card selected" data-mode="delivery">
+              <div class="mode-icon">📦</div>
+              <div class="mode-name">納品ミッションモード</div>
+              <div class="mode-desc">不慣れな4tで荷崩れ＆飛び出し注意！パトカーが来たらターボで撒いてボーナス獲得！</div>
+            </button>
+            <button class="mode-card" data-mode="battle">
+              <div class="mode-icon">💥</div>
+              <div class="mode-name">ライバルバトルモード</div>
+              <div class="mode-desc">速度制限なし！邪魔する爆走ライバル4tトラックに横から体当たりしてK.O.脱落させろ！</div>
+            </button>
+          </div>
+
+          <div class="diff-picker">
+            <span class="picker-label">難易度（交通量・障害物）:</span>
+            <div class="stage-chips" id="diffChips">
+              <button class="chip diff-easy" data-diff="easy">🟢 EASY（少なめ・余裕）</button>
+              <button class="chip diff-normal selected" data-diff="normal">🟡 NORMAL（標準）</button>
+              <button class="chip diff-hard" data-diff="hard">🔴 HARD（激ムズ・1.4倍）</button>
+            </div>
+          </div>
+
+          <div class="stage-picker">
+            <span class="picker-label">出発ステージ:</span>
+            <div class="stage-chips" id="stageChips">
+              <button class="chip selected" data-stage="0">1. 町中 (制限40)</button>
+              <button class="chip" data-stage="1">2. 高速道路 (制限80)</button>
+              <button class="chip" data-stage="2">3. 峠道 (制限40)</button>
+              <button class="chip" data-stage="3">4. 夕暮れ帰社 (空荷)</button>
+            </div>
+          </div>
+
+          <div class="title-action-row">
+            <button id="btnStart" class="primary-btn">🚚 納品へ出発する！ (ENTER)</button>
+            <button id="btnWatchOp" class="secondary-btn">🎬 OPを見る</button>
+          </div>
+
+          <div class="controls-legend">
+            <span><kbd>↑</kbd>/<kbd>W</kbd> アクセル</span>
+            <span><kbd>↓</kbd>/<kbd>S</kbd> ブレーキ</span>
+            <span><kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> ハンドル</span>
+            <span><kbd>Space</kbd> クラクション</span>
+            <span><kbd>Shift</kbd> ターボ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Clear Overlay -->
+      <div id="overlayClear" class="overlay hidden">
+        <div class="panel result-panel">
+          <div id="clearEyebrow" class="eyebrow clear-tag">DELIVERY COMPLETE!</div>
+          <h2 id="clearTitle" class="result-title">📦 納品完了!!</h2>
+          <p id="clearQuote" class="quote-box"></p>
+          <div class="stats-grid">
+            <div class="stat-item"><span>ステージスコア</span><strong id="clearScore">0</strong></div>
+            <div class="stat-item"><span>残り時間ボーナス</span><strong id="clearTimeBonus">+0</strong></div>
+            <div class="stat-item"><span>積荷状態ボーナス</span><strong id="clearCargoBonus">+0</strong></div>
+            <div class="stat-item"><span>パトカー振り切り / K.O.</span><strong id="clearExtra">0 / 0</strong></div>
+          </div>
+          <button id="btnNextStage" class="primary-btn">次の目的地へ出発！ ➔</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlayGameOver" class="overlay hidden">
+        <div class="panel result-panel danger">
+          <div class="eyebrow danger-tag">MISSION FAILED</div>
+          <h2 id="gameOverTitle" class="result-title">📦 荷崩れ発生!!</h2>
+          <p id="gameOverDesc" class="quote-box"></p>
+          <div class="btn-row">
+            <button id="btnRetry" class="primary-btn">🔄 このステージをやり直す</button>
+            <button id="btnBackTitle" class="secondary-btn">🏠 タイトルへ戻る</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Clear Overlay -->
+      <div id="overlayAllClear" class="overlay hidden">
+        <div class="panel result-panel gold">
+          <div class="eyebrow clear-tag">ALL DELIVERIES &amp; RETURN COMPLETE!!</div>
+          <h2 class="result-title">🏢 無事帰社!! 全任務達成!!</h2>
+          <div class="rank-row">
+            <div class="rank-badge" id="finalRank">S</div>
+            <div id="finalComment" class="rank-comment"></div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item"><span>トータルスコア</span><strong id="finalScore">0</strong></div>
+            <div class="stat-item"><span>ライバル K.O. 数</span><strong id="finalKOs">0</strong></div>
+            <div class="stat-item"><span>パトカー振り切り</span><strong id="finalEscapes">0</strong></div>
+            <div class="stat-item"><span>ギリギリ回避</span><strong id="finalNearMiss">0</strong></div>
+          </div>
+          <div class="btn-row">
+            <button id="btnPlayAgain" class="primary-btn">🚚 もう一度プレイ</button>
+            <button id="btnAllClearTitle" class="secondary-btn">🏠 タイトルへ戻る</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlayPause" class="overlay hidden">
+        <div class="panel compact-panel">
+          <h2>⏸ PAUSED</h2>
+          <div class="btn-row">
+            <button id="btnResume" class="primary-btn">▶ 再開する</button>
+            <button id="btnPauseTitle" class="secondary-btn">🏠 タイトルへ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact on-screen touch/mouse steering bar -->
+    <div class="touch-bar">
+      <div class="touch-group">
+        <button class="ctrl-btn" data-key="left">◀ 左</button>
+        <button class="ctrl-btn" data-key="right">右 ▶</button>
+      </div>
+      <div class="touch-group">
+        <button class="ctrl-btn horn-btn" data-action="horn">📣 クラクション</button>
+        <button class="ctrl-btn turbo-btn" data-key="turbo">🔥 ターボ</button>
+      </div>
+      <div class="touch-group">
+        <button class="ctrl-btn brake-btn" data-key="down">ブレーキ</button>
+        <button class="ctrl-btn gas-btn" data-key="up">アクセル ▲</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/stages.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/op.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
