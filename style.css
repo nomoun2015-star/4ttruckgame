@@ -1018,6 +1018,16 @@ kbd {
   padding: 8px 12px;
 }
 
+.slide-hint-bar {
+  display: none;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #7dd3fc;
+  letter-spacing: 0.3px;
+}
+
 .touch-group {
   display: flex;
   gap: 8px;
@@ -1381,24 +1391,50 @@ kbd {
   .op-speaker { font-size: 10px; }
   .op-caption { font-size: 11.5px; line-height: 1.38; }
 
-  /* Mobile touch controls: big, comfy, no accidental zoom */
-  .touch-bar {
-    flex-wrap: wrap;
-    padding: 6px;
-    gap: 6px;
+  /* Mobile touch controls: slide screen to steer + big 2x2 thumb buttons! */
+  .viewport {
     touch-action: none;
   }
 
-  .touch-group {
-    flex: 1 1 auto;
-    justify-content: center;
-    gap: 6px;
+  .touch-bar {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 7px;
+    touch-action: none;
   }
 
-  .ctrl-btn {
-    flex: 1 1 auto;
-    padding: 12px 8px;
-    font-size: 12px;
+  .steer-group {
+    display: none;
+  }
+
+  .slide-hint-bar {
+    display: block;
+  }
+
+  .action-group, .pedal-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .pedal-group {
+    grid-template-columns: 0.9fr 1.3fr;
+  }
+
+  .action-group .ctrl-btn {
+    padding: 12px 10px;
+    font-size: 13.5px;
+    border-radius: 10px;
+    touch-action: none;
+  }
+
+  .pedal-group .ctrl-btn {
+    padding: 18px 10px;
+    font-size: 16px;
+    font-weight: 900;
+    border-radius: 12px;
     touch-action: none;
   }
 }

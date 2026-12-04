@@ -31,6 +31,8 @@ window.TruckGame = window.TruckGame || {};
         horn: false,
         turbo: false
       };
+      this.analogSteer = 0; // -1..1 from touch slide steering
+      this.slideGuide = null; // { ratio: -1..1 } visual indicator while sliding
 
       // Session cumulative stats
       this.totalScore = 0;
@@ -69,6 +71,8 @@ window.TruckGame = window.TruckGame || {};
       this.position = 0; // world Z
       this.playerX = 0;  // normalized -1..1 (road edges at -1 and 1)
       this.steerVel = 0;
+      this.analogSteer = 0;
+      this.slideGuide = null;
       this.roll = 0;
       this.speedKmh = 0;
       this.cargoHp = TG.CONFIG.CARGO_MAX;
@@ -417,13 +421,14 @@ window.TruckGame = window.TruckGame || {};
         this.damageCargo(4.5 * dt, null, false);
       }
 
-      // Steering with slight heavy 4-ton inertia & roll!
+      // Steering with slight heavy 4-ton inertia & roll (supports keyboard + smooth analog touch slide!)
       const speedRatio = Math.min(1, this.speedKmh / 65);
-      const steerInput = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
+      const keySteer = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
+      const steerInput = keySteer !== 0 ? keySteer : this.analogSteer;
       const steerAccel = this.mode === 'battle' ? 7.8 : (this.stage.isEmptyCargo ? 6.8 : 5.8);
       const steerDrag = 4.9;
 
-      if (steerInput !== 0) {
+      if (Math.abs(steerInput) > 0.04) {
         this.steerVel += steerInput * steerAccel * dt;
       } else {
         this.steerVel -= this.steerVel * Math.min(1, steerDrag * dt);
@@ -1168,6 +1173,31 @@ window.TruckGame = window.TruckGame || {};
         grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, 56);
+      }
+
+      // Subtle on-canvas steering bar when user is sliding finger on screen
+      if (this.slideGuide && this.state === 'playing') {
+        const barW = Math.min(200, w * 0.42);
+        const barX = w * 0.5 - barW * 0.5;
+        const barY = h - 10;
+        const knobX = w * 0.5 + this.slideGuide.ratio * (barW * 0.5);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(barX, barY);
+        ctx.lineTo(barX + barW, barY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(knobX, barY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Render Sparks

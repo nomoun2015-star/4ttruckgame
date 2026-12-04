@@ -369,7 +369,73 @@
     setKey(e.code, false);
   });
 
-  // On-screen touch/mouse buttons
+  // Multi-touch screen slide steering on game canvas (slide finger left/right anywhere on screen!)
+  let steerTouchId = null;
+  let steerAnchorX = 0;
+
+  function updateSlideSteer(clientX) {
+    const maxSlide = Math.max(52, Math.min(96, window.innerWidth * 0.18));
+    let dx = clientX - steerAnchorX;
+    // Dynamic anchor follow-up so reversing direction feels instant and responsive
+    if (dx > maxSlide) {
+      steerAnchorX = clientX - maxSlide;
+      dx = maxSlide;
+    } else if (dx < -maxSlide) {
+      steerAnchorX = clientX + maxSlide;
+      dx = -maxSlide;
+    }
+    const ratio = Math.max(-1, Math.min(1, dx / maxSlide));
+    // Small deadzone so holding finger steady keeps the truck straight
+    engine.analogSteer = Math.abs(ratio) < 0.08 ? 0 : ratio;
+    engine.slideGuide = { ratio: ratio };
+  }
+
+  function clearSlideSteer() {
+    steerTouchId = null;
+    engine.analogSteer = 0;
+    engine.slideGuide = null;
+  }
+
+  if (viewportEl) {
+    viewportEl.addEventListener('touchstart', (e) => {
+      if (engine.state !== 'playing' || engine.paused) return;
+      if (e.target && e.target.closest('button')) return;
+      if (steerTouchId !== null) return;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      e.preventDefault();
+      steerTouchId = t.identifier;
+      steerAnchorX = t.clientX;
+      engine.analogSteer = 0;
+      engine.slideGuide = { ratio: 0 };
+    }, { passive: false });
+
+    viewportEl.addEventListener('touchmove', (e) => {
+      if (steerTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === steerTouchId) {
+          e.preventDefault();
+          updateSlideSteer(t.clientX);
+          break;
+        }
+      }
+    }, { passive: false });
+
+    const endTouch = (e) => {
+      if (steerTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === steerTouchId) {
+          clearSlideSteer();
+          break;
+        }
+      }
+    };
+    viewportEl.addEventListener('touchend', endTouch);
+    viewportEl.addEventListener('touchcancel', endTouch);
+  }
+
+  // On-screen touch/mouse buttons (multi-touch safe)
   document.querySelectorAll('.ctrl-btn').forEach(btn => {
     const key = btn.dataset.key;
     const action = btn.dataset.action;
