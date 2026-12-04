@@ -54,6 +54,17 @@ window.TruckGame = window.TruckGame || {};
       this.loadStage(0, 'delivery', true);
     }
 
+    resize(w, h) {
+      const nextW = Math.max(320, Math.round(w));
+      const nextH = Math.max(240, Math.round(h));
+      if (this.canvas.width !== nextW || this.canvas.height !== nextH) {
+        this.canvas.width = nextW;
+        this.canvas.height = nextH;
+        this.width = nextW;
+        this.height = nextH;
+      }
+    }
+
     resetPlayerState() {
       this.position = 0; // world Z
       this.playerX = 0;  // normalized -1..1 (road edges at -1 and 1)
@@ -1136,9 +1147,9 @@ window.TruckGame = window.TruckGame || {};
         ctx.restore();
       }
 
-      // Draw Player's 4-ton Truck!
-      const truckWidth = Math.round(w * 0.235);
-      TG.Sprites.drawPlayerTruck(ctx, w * 0.5, h - 18, truckWidth, {
+      // Draw Player's 4-ton Truck! (scales nicely on both landscape PC & portrait mobile)
+      const truckWidth = Math.round(Math.min(w * 0.28, h * 0.42));
+      TG.Sprites.drawPlayerTruck(ctx, w * 0.5, h - 14, truckWidth, {
         roll: this.roll,
         speedKmh: this.speedKmh,
         braking: this.keys.down,

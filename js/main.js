@@ -180,6 +180,22 @@
     onHudUpdate: updateHud,
     onStateChange: handleStateChange
   });
+
+  // Match canvas internal resolution to actual viewport aspect ratio (crisp on PC & portrait mobile!)
+  const viewportEl = document.querySelector('.viewport');
+  function syncCanvasSize() {
+    if (!viewportEl) return;
+    const rect = viewportEl.getBoundingClientRect();
+    if (rect.width < 50 || rect.height < 50) return;
+    const isNarrow = rect.width < 640;
+    const targetW = isNarrow ? Math.round(Math.min(640, rect.width * 1.5)) : 960;
+    const targetH = Math.round(targetW * (rect.height / rect.width));
+    engine.resize(targetW, targetH);
+  }
+  syncCanvasSize();
+  window.addEventListener('resize', syncCanvasSize);
+  window.addEventListener('orientationchange', () => setTimeout(syncCanvasSize, 150));
+
   engine.startLoop();
 
   // Cinematic Opening Movie Player (plays on first visit & anytime via "OPを見る")
